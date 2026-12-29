@@ -33,6 +33,8 @@ Schickt allen Adresse und Party-Code. Jede Person:
 ## 3. Generalprobe
 Mit 2–3 Handys kurz alles anklicken. Danach **Ich → Nach der Generalprobe alles zurücksetzen**. Namen, PINs, Bilder, Präsentationen und Zitate bleiben.
 
+Ganz neu anfangen (andere Namen, neuer Code, neues Passwort): **Ich → Party komplett löschen**. Das entfernt wirklich alles, danach die Party sofort neu einrichten.
+
 ## 4. Am Abend
 - Fernseher/Beamer: Laptop mit `…/?tv` öffnen, Party-Code eingeben, Vollbild (F11). Für Ton einmal hineinklicken.
 - Die Moderation spielt normal mit. Sie sieht keine fremden Missionen, Predictions oder Folien.

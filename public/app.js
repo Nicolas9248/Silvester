@@ -39,7 +39,10 @@ function connect() {
   };
   ws.onclose = () => { offline = true; render(); setTimeout(() => (token || tvCode) && connect(), retry); retry = Math.min(retry * 2, 8000); };
 }
-function logout() { token = null; tvCode = null; store.set('token', null); store.set('tvcode', null); S = null; if (ws) { ws.onclose = null; ws.close(); ws = null; } lobby = null; render(); }
+function logout() { token = null; tvCode = null; store.set('token', null); store.set('tvcode', null); S = null; if (ws) { ws.onclose = null; ws.close(); ws = null; } lobby = null; joinPid = null; tab = 'live'; sub = null; showSecret = false; lastFx = null;
+  for (const k of Object.keys(drafts)) delete drafts[k];
+  render(); loadStatus();
+}
 setInterval(() => ws?.readyState === 1 && ws.send('ping'), 25000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (token || tvCode) && ws?.readyState !== 1) connect(); });
 
@@ -378,7 +381,8 @@ function mePage() {
       <input data-k="newname" placeholder="Nachzügler: Name" value="${esc(drafts.newname)}">${btn('Person hinzufügen', 'addPlayer', {}, 'small')}
       <p class="muted">Beamer-Ansicht: ${esc(location.origin)}/?tv</p>
       ${btn('💾 Ergebnisse herunterladen', 'export')}
-      ${btn('🧹 Nach der Generalprobe alles zurücksetzen', 'rehearsal', {}, 'small')}</div>` : ''}`;
+      ${btn('🧹 Nach der Generalprobe alles zurücksetzen', 'rehearsal', {}, 'small')}
+      ${btn('🗑️ Party komplett löschen', 'wipe', {}, 'small')}</div>` : ''}`;
 }
 
 function exportResults() {
@@ -517,6 +521,7 @@ const CLICK = {
   rename: d => { const v = prompt('Neuer Name:', P(d.id).name); if (v) send('rename', { target: +d.id, name: v }); },
   addPlayer: async () => { if (await send('addPlayer', { name: drafts.newname })) drafts.newname = ''; },
   rehearsal: () => { const v = prompt('Alle Ergebnisse löschen (Bilder, Präsentationen, Zitate und Namen bleiben). Tippe LÖSCHEN:'); if (v) send('rehearsalReset', { confirm: v }); },
+  wipe: () => { const v = prompt('ALLES wird gelöscht: Namen, Party-Code, PINs, Ergebnisse, Predictions, Bilder und Präsentationen. Das kann man nicht rückgängig machen. Tippe ALLES LÖSCHEN:'); if (v) send('wipeParty', { confirm: v.trim() }); },
   export: () => exportResults(),
   setup: async () => { if (await send('setup', { code: drafts.code, password: drafts.pw, names: (drafts.names || '').split('\n') })) { setupDone = true; toast('Party steht! Jetzt selbst beitreten und unter „Ich“ die Moderation übernehmen.'); } },
   lobby: async () => { const r = await send('lobby', { code: drafts.code }); if (r) lobby = r.players; },
@@ -536,6 +541,7 @@ document.addEventListener('change', e => {
   if (t.dataset.upload && t.files[0]) handleFile(t.dataset.upload, t.files[0]);
   else if (t.dataset.guess && t.value !== '') send('guess', { target: +t.dataset.guess, mission: +t.value });
 });
-api('status').then(d => { setupDone = d.setup; render(); }).catch(() => toast('Server nicht erreichbar.'));
+function loadStatus() { api('status').then(d => { setupDone = d.setup; render(); }).catch(() => toast('Server nicht erreichbar.')); }
+loadStatus();
 if (token || tvCode) connect();
 render();

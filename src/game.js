@@ -349,6 +349,13 @@ export async function act(s, me, a, removed) {
       Object.assign(s.ppt, freshPptRun(), { assign: {} });
       return;
     }
+    case 'wipeParty': {
+      // Alles weg: Namen, Codes, PINs, Ergebnisse, Bilder. Danach wird neu eingerichtet.
+      need(a.confirm === 'ALLES LÖSCHEN', 'Zum Bestätigen ALLES LÖSCHEN eintippen.');
+      removed.push(...Object.keys(s.uploads));
+      Object.assign(s, fresh());
+      return;
+    }
     default: throw new Fail('Unbekannte Aktion.');
   }
 }
