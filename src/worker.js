@@ -68,7 +68,15 @@ export class Party extends DurableObject {
       if (path === 'status') return json({ setup: !!this.s.party });
       if (path === 'ws') {
         const me = this.who(token, code);
-        if (!me) return json({ error: 'Nicht angemeldet' }, 401);
+        if (!me) {
+          // Veraltete Anmeldung (z. B. Party gelöscht, PIN zurückgesetzt): dem Gerät sagen, dass es sich neu anmelden muss.
+          // Ein bloßes Ablehnen kann der Browser nicht unterscheiden, er stünde ewig auf "Verbinde …".
+          const [client, server] = Object.values(new WebSocketPair());
+          server.accept();
+          server.send(JSON.stringify({ logout: true }));
+          server.close(4001, 'abgemeldet');
+          return new Response(null, { status: 101, webSocket: client });
+        }
         const [client, server] = Object.values(new WebSocketPair());
         this.ctx.acceptWebSocket(server);
         server.serializeAttachment({ token: me.token || null, code: me.token ? null : code, pid: me.pid });
